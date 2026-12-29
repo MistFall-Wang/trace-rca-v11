@@ -1,0 +1,11 @@
+{
+  "evidence": {
+    "sent": {"node": "N2", "path": "/output/tool_calls/0/arguments/order", "excerpt": "81", "note": "助手填写的订单号"}
+  },
+  "path": [
+    {"node": "N4", "role": "本可拦截", "why": "工具返回的是订单 81，生成答复前核对订单号即可发现不符", "refs": ["reply"]},
+    {"node": "N2", "role": "错误起点", "why": "用户询问订单 18，助手却按订单 81 发起了查询", "refs": ["sent", "receipt"]}
+  ],
+  "candidate": "N2",
+  "reason": "工具返回和最终答复都源自这次查询，而查询用的订单号 81 是助手自行填写的"
+}

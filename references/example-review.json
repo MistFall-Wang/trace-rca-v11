@@ -1,0 +1,10 @@
+{
+  "evidence": {
+    "args": {"node": "N2", "path": "/output/tool_calls/0/arguments/order", "excerpt": "81", "note": "助手发出的查询参数"},
+    "read": {"node": "N2", "path": "/input/3/content", "excerpt": "那 18 呢？", "note": "输入中的用户提问"}
+  },
+  "verdicts": [
+    {"problem": 1, "verdict": "成立", "why": "查询订单时，助手的输入中有用户询问的订单 18，但助手按订单 81 发起了查询；工具也按 81 返回，与结论一致", "refs": ["args", "read"]}
+  ],
+  "missed": []
+}

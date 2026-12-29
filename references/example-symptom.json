@@ -1,0 +1,23 @@
+{
+  "evidence": {
+    "ask": {"node": "N1", "path": "/input", "excerpt": "那 18 呢？", "note": "用户本轮提问"},
+    "before": {"node": "P1N1", "path": "/input", "excerpt": "帮我查一下订单 81 到哪了。", "note": "上一轮提问"},
+    "receipt": {"node": "N3", "path": "/output/order", "excerpt": "81", "note": "工具返回订单 81"},
+    "reply": {"node": "N4", "path": "/output", "excerpt": "订单 18 也已经签收。", "note": "助手最终答复"}
+  },
+  "goal": "查询订单 18 的物流状态",
+  "goal_refs": ["ask", "before"],
+  "unclear": [],
+  "result": "未达成",
+  "needs": [
+    {"text": "查到订单 18 的状态", "state": "未满足", "refs": ["receipt"]}
+  ],
+  "problems": [
+    {"symptom": "助手答复订单 18 已签收，但实际查询的是订单 81", "refs": ["reply", "receipt"]}
+  ],
+  "signs": [],
+  "steps": [
+    {"nodes": ["N2", "N3"], "did": "查询订单", "got": "按订单 81 查询，工具返回订单 81 已签收"},
+    {"nodes": ["N4"], "did": "生成最终答复", "got": "告知用户订单 18 也已签收"}
+  ]
+}

@@ -1,0 +1,35 @@
+Agent Insight
+Copyright (c) 2026 Huawei Technologies Co., Ltd.
+
+This product includes code previously distributed under the MIT License:
+Copyright (c) 2026 Skill-Insight Contributors
+The original copyright and permission notice is retained in
+LICENSE-MIT-Historical. Existing third-party copyrights remain with their
+respective owners.
+
+The root LICENSE describes the Apache-2.0 terms and component exceptions.
+Third_Party_Open_Source_Software_Notice.txt and licenses/ contain third-party
+attributions and license texts for the documented dependency versions.
+
+trace-rca v2
+Adapted portions of skills/agent-debug-diagnosis from openJiuwen/agent-insight,
+revision 6a117da36c589f538cd231f13b5bf735d5ca681f.
+Original notices and license texts accompany these materials. This independent
+package changes the workflow, data contract, Python scoring and evidence handling,
+and provides its own adjudication, validation, and standalone HTML presentation.
+
+Trace RCA v10
+Earlier releases adapted portions of the upstream diagnosis Skill. This
+package retains the adapted error taxonomy and turn reconstruction. Input
+handling, the diagnosis contract, checks, second review and the offline
+three-part report are independent of the upstream service. The original
+attribution and license notices are preserved.
+
+Trace RCA v11
+The workflow, the stage files, the checks and the report were rewritten for
+root-cause localisation: one analyst traces each problem back, a second look
+is added for long records, and the conclusions are reviewed by another agent. The type list keeps
+adapted portions of the upstream error taxonomy: 28 types under the five upstream
+modules and Context, with the upstream identifiers. The upstream taxonomy is
+adapted in part from the AgentErrorTaxonomy of AgentDebug.
+The original attribution and license notices are preserved.

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="trace-rca" content="@@TRACE@@">
+<title>@@TITLE@@</title>
+<style>
+:root{--ink:#14213d;--body:#33415c;--sub:#62708a;--line:#e3e9f3;--bg:#f5f7fb;--card:#fff;--blue:#2453d4;--blue-bg:#eaf0ff;--amber:#94480a;--amber-bg:#fff3e2;--amber-soft:#fffaf2;--amber-line:#e9a24a;--green:#15694a;--green-bg:#e5f4ec;--gray-bg:#edf0f6;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+h1,h2,h3,h4{color:var(--ink);font-weight:650;line-height:1.4}
+h1{font-size:clamp(23px,2.9vw,31px);letter-spacing:-.4px;text-wrap:balance}
+h2{font-size:18px}
+h3{font-size:17px}
+h4{font-size:14px;margin:16px 0 4px}
+b{color:var(--ink);font-weight:650}
+p,dd,pre,code,q,summary,h1,h3,.cite{overflow-wrap:anywhere}
+small,.sub{font-size:13px;color:var(--sub)}
+small{display:block;line-height:1.65}
+code{font:.92em var(--mono);background:var(--gray-bg);padding:1px 5px;border-radius:4px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button,select,input{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid #d3dcea;border-radius:8px;padding:6px 12px;max-width:100%}
+button,summary,select{cursor:pointer}
+button:hover{background:var(--blue-bg)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+html{scroll-padding-top:66px}
+.wrap{width:min(860px,92%);margin:auto}
+main.wrap:has(#records:not([hidden])){width:min(1180px,94%)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{display:flex;gap:28px}
+nav a{color:var(--sub);font-weight:600;font-size:14px;padding:13px 0 11px;border-bottom:2px solid transparent;white-space:nowrap}
+nav a:last-child{margin-left:auto;font-weight:400}
+nav a:hover{text-decoration:none;color:var(--ink)}
+nav a[aria-current=true]{color:var(--blue);border-color:var(--blue)}
+.part{padding-top:26px}
+.part+.part{margin-top:34px;border-top:1px solid #d5deec}
+.part>h2{font-size:21px}
+.kicker{font-size:14px;font-weight:650;color:var(--blue);margin-top:22px}
+#report>h1{margin:2px 0 8px}
+#report>.verdict+.part{padding-top:20px}
+.chip{display:inline-block;font-size:13px;line-height:1.6;padding:1px 9px;border-radius:5px;background:var(--gray-bg);color:#46546e;font-weight:650}
+.chip.hit{background:var(--amber-bg);color:var(--amber)}
+.chip.good{background:var(--green-bg);color:var(--green)}
+.chip.open{background:#fff;box-shadow:inset 0 0 0 1px #a8b4c8}
+.chip.soft{background:var(--amber-bg);color:var(--amber)}
+.chip[title]{cursor:help}
+.objection .chip{cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 26px;margin-top:18px}
+.facts{padding-top:16px}
+.meta{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr);gap:2px 18px}
+.meta .wide{grid-column:2/-1}
+.meta dt{color:var(--sub);font-size:13px;line-height:2;white-space:nowrap}
+.meta dd{color:var(--ink)}
+.meta code{background:none;padding:0;font-size:14px;user-select:all}
+.io{margin-top:12px;border-top:1px solid var(--line);padding-top:2px}
+.io-name{display:flex;align-items:baseline;gap:12px;margin-top:11px;font-size:13px;font-weight:650;color:var(--ink)}
+.io-name .raw{font-weight:400}
+.io .whole{margin:4px 0 2px;font-size:14.5px}
+.io>.sub{margin-top:8px}
+.io .scroll{margin-top:8px}
+.io td small{line-height:1.5}
+.io td code{background:none;padding:0;font-size:12.5px;user-select:all}
+.io td .chip{font-size:12px;padding:0 7px;margin-left:6px}
+.cover{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.facts .ids{margin-top:6px}
+.sum{padding-top:16px}
+.tag{font-size:14px;color:var(--blue);margin-right:12px}
+.found{list-style:none;counter-reset:found;margin:8px 0 10px}
+.found li{counter-increment:found;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.found li:before{content:counter(found);color:var(--sub);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.found a{color:var(--ink);font-size:17px;font-weight:650;line-height:1.55}
+.found a:hover{color:var(--blue)}
+.found small{white-space:nowrap}
+.goal{color:var(--sub)}
+.verdict{color:var(--ink)}
+.verdict .chip{margin-right:4px}
+.sum>.auto{margin-top:6px}
+.strip{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 8px}
+.strip p{display:flex;flex-wrap:wrap;gap:4px}
+.strip a,.key i{border-radius:5px;background:var(--gray-bg);color:var(--sub)}
+.strip a{min-width:30px;padding:3px 4px;text-align:center;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums}
+.strip a:hover{text-decoration:none;box-shadow:0 0 0 2px var(--blue)}
+.strip .bad,.key .bad{background:#fbdcb3;color:var(--amber)}
+.strip .root,.key .root{background:#b4540a;color:#fff;font-weight:700}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.key i{width:11px;height:11px;border-radius:3px;margin-left:12px}
+.key i:first-child{margin-left:0}
+.key span{margin-left:auto}
+section.root{border-top:4px solid #b4540a;padding-top:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.top .num{font-size:14px;color:var(--sub)}
+.top .where{font-size:19px;font-weight:650;line-height:1.5;color:var(--ink)}
+.top a.where:hover{color:var(--blue)}
+.top .raw{font-size:13px}
+.top .chip{font-weight:500}
+.top .chip.hit{background:#b4540a;color:#fff;font-weight:650}
+.rows{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 10px;margin:10px 0 2px}
+.rows dt{color:var(--sub);font-size:13px;line-height:2;white-space:nowrap}
+.rows dd{color:var(--ink)}
+.rows a{white-space:nowrap}
+.rows ol.flow{list-style:none;margin:0;padding:0}.rows ol.flow li{margin:1px 0 5px}.rows ol.flow .chip{font-size:12px;padding:0 7px;margin-left:4px}
+.rows .main{font-size:16.5px;font-weight:650;line-height:1.7}
+.sure>span{display:block;font-size:13.5px;line-height:1.75}
+.sure small{margin-top:5px;font-size:12.5px}
+.means{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);line-height:1.8}
+.means b{color:var(--ink);font-weight:650}
+.lead{margin:0 0 10px}
+.rows dd b{font-weight:650}
+.sure .yes{color:var(--green)}
+.sure .no{color:var(--amber)}
+.sure .dim{color:var(--sub)}
+.proof{margin:12px 0 4px;background:var(--bg);border-radius:8px;padding:4px 16px}
+.proof p{display:grid;grid-template-columns:190px minmax(0,1fr);gap:0 16px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.proof p:first-child{border-top:0}
+.proof q{quotes:none;color:var(--ink)}
+.proof q code{background:none;padding:0}
+.cite{border-left:3px solid #c6d4f3;padding:1px 0 1px 14px;margin:10px 0}
+.links{display:flex;gap:2px 16px;flex-wrap:wrap;font-size:13px}
+.links a{white-space:normal}
+.chain{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+.chain>li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:0 14px;padding:11px 26px 11px 22px;border-top:1px solid var(--line);border-left:4px solid transparent}
+.chain>li:first-child{border-top:0}
+.chain .no{font-size:13px;color:var(--sub);line-height:1.9}
+.chain .no small{font:11.5px/1.3 var(--mono)}
+.chain .did{color:var(--ink)}
+.chain .did .chip{margin-left:8px;font-size:12px;font-weight:500;padding:0 7px}
+.chain .did .chip.hit{background:#b4540a;color:#fff;font-weight:650}
+.chain .did+p,.chain .talk p+p{font-size:13.5px;color:var(--sub)}
+.chain>.cut{display:block;padding:3px 26px;border-left:0;border-top:1px dashed var(--amber-line);background:var(--amber-soft);color:var(--amber);font-size:12.5px}
+.chain .raw{font-size:13px;line-height:1.9}
+.chain .bad{border-left-color:#f3b770;background:#fffcf7}
+.chain .root{border-left-color:#b4540a;background:#fff6ea}
+.chain .bad .did,.chain .root .did{font-weight:650}
+.chain .bad .did .chip,.chain .root .did .chip{font-weight:500}
+.chain .root .did .chip.hit{font-weight:650}
+.chain .talk{background:#f3f6fd}
+.chain .talk .no{color:var(--blue);font-weight:600}
+.chain>.fold{display:block;padding:0;border-left:0}
+.fold>details>summary{padding:9px 26px}
+.chain .chain{border:0;border-radius:0;margin:0;border-top:1px solid var(--line)}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.auto>summary,.fold>details>summary,.ids>summary{color:var(--blue);font-size:13px;font-weight:600}
+.auto>summary{width:max-content;max-width:100%}
+.auto>summary:before,.fold>details>summary:before,.ids>summary:before,.item>summary:before{content:"";display:inline-block;width:6px;height:6px;margin:0 9px 2px 1px;border:solid #7d8ca6;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);flex:none}
+.auto[open]>summary:before,.fold>details[open]>summary:before,.ids[open]>summary:before,.item[open]>summary:before{transform:rotate(45deg)}
+.whole{quotes:none;display:block;border-left:3px solid #c6d4f3;padding-left:14px;margin:6px 0;color:var(--ink);font-size:14px}
+.items{padding-top:4px;padding-bottom:4px;margin-top:14px}
+.item+.item{border-top:1px solid var(--line)}
+.item>summary{display:flex;align-items:baseline;gap:0 6px;padding:12px 0}
+.item>summary b{flex:none;width:196px}
+.item>summary:hover b{color:var(--blue)}
+.item>.body{padding:0 0 18px 22px;font-size:14.5px}
+.body>p+p,.body ul+p,.body .scroll+p,.body .links+p{margin-top:8px}
+.body ul{padding-left:20px}
+.body .links{margin-top:3px}
+.way{list-style:none;margin:10px 0}
+.way li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:0 10px;padding:8px 12px;border-left:3px solid var(--line)}
+.way li.on{border-color:#b4540a;background:#fff6ea}
+.way .chip{font-size:12.5px;margin-left:4px;white-space:nowrap}
+.scroll{overflow-x:auto}
+.scroll+.scroll{margin-top:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.7}
+th{font-size:12.5px;color:var(--sub);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{min-width:110px}
+td .chip{white-space:nowrap}
+.ids{margin-top:22px}
+.ids dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 14px;margin-top:8px;font-size:13px}
+.ids code{background:none;padding:0;user-select:all}
+#records{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:20px 0 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bar.top{position:sticky;top:48px;z-index:4;background:var(--card);padding:8px 0;margin-top:-8px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filters input{flex:1;min-width:180px}
+.explorer{display:grid;grid-template-columns:minmax(240px,31%) minmax(0,1fr);gap:18px;align-items:start}
+#names{max-height:74vh;overflow:auto;position:relative}
+#names button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 8px 9px calc(8px + var(--indent,0px));background:none}
+#names button.active{background:var(--blue-bg);box-shadow:inset 3px 0 var(--blue)}
+#names small{font:11px/1.6 var(--mono)}
+#detail{min-width:0;border-left:1px solid var(--line);padding-left:18px}
+#detail pre{font:13px/1.7 var(--mono);white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;max-height:46vh;overflow:auto;margin:4px 0}
+#detail pre.all{max-height:none}
+#detail mark{background:#ffe2a8;color:inherit;padding:1px 0}
+#detail mark.seek{background:#cfe0ff}
+#detail summary{color:var(--blue);font-size:13px;font-weight:600;margin-top:10px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 16px;margin:10px 0}
+.fields code{background:none;padding:0;user-select:all}
+.message{border-left:2px solid var(--line);padding-left:12px;margin:10px 0}
+footer{font-size:13px;color:var(--sub);padding:14px 0 34px}
+@media (max-width:720px){
+body{font-size:14.5px}
+nav{gap:0;justify-content:space-between}
+nav a:last-child{margin-left:0}
+.part{padding-top:18px}
+.card{padding:14px 16px}
+.meta{grid-template-columns:1fr;gap:0}
+.meta .wide{grid-column:auto}
+.meta dt{line-height:1.6;margin-top:6px}
+.found li{grid-template-columns:22px minmax(0,1fr)}
+.found small{grid-column:2}
+.key span{margin-left:0;width:100%}
+.top .where{font-size:17px}
+.rows{grid-template-columns:1fr;gap:0}
+.rows dt{margin-top:6px}
+.rows .main{font-size:16px}
+.proof{padding:2px 12px}
+.proof p{grid-template-columns:1fr}
+.chain>.cut{padding:3px 14px}
+.chain>li{grid-template-columns:minmax(0,1fr) auto;padding:10px 14px 10px 12px}
+.chain>li>div{grid-column:1/-1;grid-row:2}
+.chain .no small{display:inline;margin-left:8px}
+.chain>.fold{padding:0}
+.fold>details>summary{padding:9px 14px 9px 16px}
+.item>summary{flex-wrap:wrap}
+.item>summary b{width:calc(100% - 26px)}
+.item>summary span{padding-left:22px}
+.item>.body{padding-left:0}
+table,tbody,tr,td{display:block}
+thead{display:none}
+tr{padding:8px 0;border-top:1px solid var(--line)}
+tr:first-child{border-top:0}
+td{border:0;padding:2px 0}
+td:before{content:attr(data-label);display:block;font-size:12px;color:var(--sub)}
+.ids dl{grid-template-columns:1fr;gap:0}
+.ids dd{margin-bottom:6px}
+#records{padding:16px}
+.explorer{grid-template-columns:1fr}
+#names{max-height:32vh}
+#detail{border-left:0;padding-left:0}
+}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="报告的四部分"><a href="#data">数据概览</a><a href="#cause">根因分析</a><a href="#chain">链路</a><a href="#process">分析过程</a><a href="#records">原始记录</a></nav></header>
+<main class="wrap">
+<div id="report">
+@@HEAD@@
+<section class="part" id="data"><h2>数据概览</h2>
+@@DATA@@</section>
+<section class="part" id="cause"><h2>根因分析</h2>
+@@CAUSE@@</section>
+<section class="part" id="chain"><h2>链路</h2>
+@@CHAIN@@</section>
+<section class="part" id="process"><h2>分析过程</h2>
+@@PROCESS@@</section>
+<noscript><p class="sub">查看原始记录需要启用 JavaScript，报告正文不受影响。</p></noscript>
+<footer>仅供本地查阅，内容已脱敏。</footer>
+</div>
+<section id="records" hidden>
+<div class="bar top"><h2>原始记录</h2><button id="back">返回报告</button></div>
+<p class="sub">内容已脱敏，默认以易读格式展示，可切换查看原始数据。</p>
+<div class="filters">
+<select id="order" aria-label="排列方式"><option value="time">按时间</option><option value="tree">按调用关系</option></select>
+<select id="round" aria-label="指定 Trace"><option value="">全部轮次</option></select>
+<select id="type" aria-label="记录类型"><option value="">全部类型</option>@@KINDS@@</select>
+<select id="only" aria-label="筛选"><option value="">全部记录</option><option value="cited">报告已引用</option><option value="signs">含异常信号</option></select>
+<input type="search" id="query" aria-label="搜索原文" placeholder="搜索原文、工具名或编号"><button id="clear">重置</button></div>
+<div class="explorer"><aside><div class="bar"><small id="amount" aria-live="polite"></small><span><button id="prev">上一页</button> <button id="next">下一页</button></span></div><div id="names"></div></aside><div id="detail" tabindex="-1"></div></div>
+</section>
+</main>
+<script type="application/json" id="log">@@LOG@@</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const data=JSON.parse($('#log').textContent),rows=data.spans,pool=data.pool;
+const kinds={model:'模型',tool:'工具',root:'任务',agent:'Agent',state:'状态',skill:'Skill',user:'用户',system:'系统',retriever:'检索',other:'其他'};
+const byNo=new Map(rows.map(n=>[n.number,n]));
+const get=r=>r.array?r.array.map(i=>pool[i]):pool[r.one];
+const name=n=>n.label||n.title||n.name||kinds[n.kind];
+// Who wrote a message of a model's input, in the reader's words. The recorded name stays beside it.
+const roles={system:'系统提示词',developer:'开发者指令',user:'用户',assistant:'助手',tool:'工具返回',function:'工具返回',function_call:'助手发起的调用',function_call_output:'工具返回',tool_result:'工具返回'};
+function flat(v){
+ if(v===null||v===undefined)return '';
+ if(typeof v==='string'){
+  const t=v.trim();
+  if(t[0]==='['||t[0]==='{'){try{const inner=JSON.parse(t);if(inner&&typeof inner==='object')return flat(inner)}catch{}}
+  return v
+ }
+ if(Array.isArray(v))return v.map(flat).join('\n');
+ if(typeof v==='object'){
+  if('text' in v&&[undefined,'text','input_text','output_text'].includes(v.type))return flat(v.text);
+  return Object.entries(v).map(([k,x])=>k+': '+(x!==null&&typeof x==='object'||typeof x==='string'?flat(x):JSON.stringify(x))).join('\n')
+ }
+ return JSON.stringify(v)
+}
+function put(el,tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;el.appendChild(n);return n}
+const tree=[],kids=new Map(),done=new Set();
+for(const n of rows){if(!kids.has(n.parentNumber))kids.set(n.parentNumber,[]);kids.get(n.parentNumber).push(n)}
+function branch(n){const stack=[[n,0]];while(stack.length){const [r,d]=stack.pop();if(done.has(r.number))continue;done.add(r.number);r.depth=d;tree.push(r);const c=kids.get(r.number)||[];for(let i=c.length-1;i>=0;i--)stack.push([c[i],d+1])}}
+rows.filter(n=>!n.parentNumber).forEach(branch);rows.forEach(n=>{if(!done.has(n.number))branch(n)});
+function open(no){if(location.hash==='#node-'+no)route();else location.hash='node-'+no}
+function mark(pre,needle,id,nth){
+ const text=pre.textContent;let at=text.indexOf(needle);
+ for(let i=nth||0;i>0&&at>=0;i--){const more=text.indexOf(needle,at+1);if(more<0)break;at=more}
+ if(!needle||at<0)return null;
+ const walker=document.createTreeWalker(pre,NodeFilter.SHOW_TEXT);let leaf,pos=0;
+ while(leaf=walker.nextNode()){
+  if(pos<=at&&at+needle.length<=pos+leaf.length&&leaf.parentNode===pre){
+   const part=leaf.splitText(at-pos);part.splitText(needle.length);const m=document.createElement('mark');m.textContent=needle;m.dataset.id=id;part.replaceWith(m);return m
+  }
+  pos+=leaf.length
+ }
+ return null
+}
+function block(el,title,value,quotes){
+ put(el,'h4',title);
+ const pre=put(el,'pre',value===null||value===undefined?'无记录':value===''?'空字符串':flat(value));pre.tabIndex=0;
+ (quotes||[]).forEach(q=>mark(pre,q.text,q.id,q.nth));
+ const bar=put(el,'div',undefined,'links');
+ if(pre.textContent.length>700){const b=put(bar,'button','展开全部');b.onclick=()=>{b.textContent=pre.classList.toggle('all')?'收起':'展开全部'}}
+ if(value!==null&&typeof value==='object'||typeof value==='string'&&/^\s*[\[{]/.test(value)){
+  let source=false;const b=put(bar,'button','原始数据');
+  b.onclick=()=>{source=!source;pre.textContent=source?(typeof value==='string'?value:JSON.stringify(value,null,2)):flat(value);if(!source)(quotes||[]).forEach(q=>mark(pre,q.text,q.id,q.nth));b.textContent=source?'易读格式':'原始数据'}
+ }
+ return pre
+}
+function show(n){
+ const el=$('#detail');el.replaceChildren();draw(n,el);
+ const missing=((n&&n.quotes)||[]).filter(q=>['input','output'].includes(q.field)&&!all('#detail mark').some(m=>m.dataset.id===q.id));
+ const word=query.value.trim();
+ if(word)all('#detail pre').forEach(pre=>{const at=pre.textContent.toLowerCase().indexOf(word.toLowerCase());if(at>=0){const m=mark(pre,pre.textContent.slice(at,at+word.length),'',0);if(m){m.className='seek';m.removeAttribute('data-id')}}});
+ if(missing.length){const box=document.createElement('div');for(const q of missing){const d=put(box,'div',undefined,'cite');put(d,'small','引用原文：'+q.note);const m=put(d,'mark',q.text);m.dataset.id=q.id}el.querySelector('h3').after(box)}
+}
+function draw(n,el){
+ if(!n){put(el,'p','无匹配记录。');return}
+ put(el,'small',kinds[n.kind]+(n.when?' · '+n.when:'')+(n.duration===null?'':' · '+(n.duration<1000?n.duration+' 毫秒':(n.duration/1000).toFixed(1)+' 秒')));
+ put(el,'h3',name(n));
+ if(n.size)put(el,'p',n.size,'sub');
+ for(const s of n.signs||[])put(el,'p','异常信号：'+s,'sub');
+ const go=put(el,'div',undefined,'links');
+ if(n.step){const a=put(go,'a','链路第 '+n.step+' 步');a.href='#step-'+n.step}
+ for(const no of n.pair){const t=byNo.get(no);if(t){const b=put(go,'button',(['model','agent','root'].includes(n.kind)?'关联调用：':'调用来源：')+(t.kind==='model'?'模型调用':'工具 '+(t.name||''))+(t.label?'：'+t.label:''));b.onclick=()=>open(no)}}
+ const q=f=>(n.quotes||[]).filter(x=>x.field===f);
+ for(const c of (n.quotes||[]).filter(x=>!['input','output'].includes(x.field))){const d=put(el,'div',undefined,'cite');put(d,'small',c.note);put(d,'mark',c.text).dataset.id=c.id}
+ const given=get(n.input),wrapped=given&&typeof given==='object'&&!Array.isArray(given)&&Array.isArray(given.messages);
+ const input=wrapped?given.messages:given,talk=Array.isArray(input)&&input.length&&input.every(m=>m&&typeof m==='object'&&('role' in m||'type' in m));
+ if(n.kind==='model'||n.kind==='agent'){
+  block(el,'输出',get(n.output),q('output'));
+  if(talk){
+   const d=put(el,'details');if(q('input').length)d.open=true;put(d,'summary','当时的输入（共 '+input.length+' 条消息）');
+   input.forEach((m,i)=>{const b=put(d,'div',undefined,'message');put(b,'small',(i+1)+' · '+(roles[m.role||m.type]?roles[m.role||m.type]+'（'+(m.role||m.type)+'）':(m.role||m.type)));const pre=put(b,'pre',flat(m.content??m.output??m.tool_calls??m));pre.tabIndex=0;const mine=q('input').filter(x=>x.msg===undefined||x.msg===i),found=mine.filter(x=>mark(pre,x.text,x.id,x.nth));if(m.content&&m.tool_calls){const calls=put(b,'pre',flat(m.tool_calls));calls.tabIndex=0;mine.filter(x=>!found.includes(x)).forEach(x=>mark(calls,x.text,x.id,x.nth))}});
+   if(wrapped){const rest=Object.fromEntries(Object.entries(given).filter(([k])=>k!=='messages'));if(Object.keys(rest).length)block(d,'输入中的其他字段',rest)}
+  }else block(el,'当时的输入',given,q('input'))
+ }else{block(el,'输入',given,q('input'));block(el,'返回',get(n.output),q('output'))}
+ const words={selection:'用户选择',clarification:'用户补充',error:'错误',status_message:'状态说明',operation:'操作'},extra=Object.fromEntries(Object.entries(get(n.extra)||{}).filter(([k,v])=>v!==''&&v!==null&&k!=='operation').map(([k,v])=>[words[k]||k,v]));if(Object.keys(extra).length)block(el,'补充信息与错误',extra);
+ const info=put(el,'details');put(info,'summary','编号和采集信息');const m=put(info,'div',undefined,'fields');
+ for(const [k,v] of [['Trace ID',n.trace],['Span ID',n.span],['父级 Span ID',n.parent],['原始时间戳',n.time],['操作',(get(n.extra)||{}).operation],['调用 ID',n.call||(n.calls||[]).join(' · ')],['记录状态',n.status],['模型',n.model],['分支',n.lane],['来源序号',n.sourceOrder],['标记',(n.flags||[]).join(' · ')]]){if(v===null||v===undefined||v==='')continue;const c=put(m,'div');put(c,'small',k);put(c,'code',v)}
+}
+const query=$('#query'),type=$('#type'),round=$('#round'),only=$('#only'),order=$('#order');
+data.profiles.forEach((p,i)=>{put(round,'option','第 '+(i+1)+' 轮 · '+p.tid).value=p.tid});round.hidden=data.profiles.length===1;
+let selected=rows[0],offset=0;const page=30;
+function reset(){query.value=type.value=round.value=only.value='';offset=0}
+function list(target){
+ const word=query.value.trim().toLowerCase(),nested=order.value==='tree';
+ const hit=(nested?tree:rows).filter(n=>{
+  if(type.value&&type.value!==n.kind||round.value&&round.value!==n.trace)return false;
+  if(only.value==='cited'&&!(n.quotes||[]).length||only.value==='signs'&&!(n.signs||[]).length)return false;
+  return !word||[name(n),n.name,n.span,n.trace,n.call,n.time,...(n.calls||[]),flat(get(n.input)),flat(get(n.output))].some(t=>t&&String(t).toLowerCase().includes(word))
+ });
+ if(target&&hit.includes(target))offset=Math.floor(hit.indexOf(target)/page)*page;
+ if(offset>=hit.length)offset=0;
+ const part=hit.slice(offset,offset+page);selected=part.includes(target)?target:part[0];
+ $('#amount').textContent=hit.length?(offset+1)+'–'+Math.min(offset+page,hit.length)+' / '+hit.length:'0 条';
+ $('#prev').disabled=offset===0;$('#next').disabled=offset+page>=hit.length;
+ const left=$('#names'),held=left.contains(document.activeElement);left.replaceChildren();
+ for(const n of part){const b=put(left,'button',undefined,n===selected?'active':'');b.setAttribute('aria-pressed',String(n===selected));b.style.setProperty('--indent',nested?Math.min(5,n.depth)*12+'px':'0px');put(b,'small',(n.clock||'')+' '+kinds[n.kind]+(n.step?' · 第 '+n.step+' 步':'')+((n.quotes||[]).length?' · 已引用':''));put(b,'span',name(n));b.onclick=()=>open(n.number)}
+ show(selected);const on=left.querySelector('.active');if(on){left.scrollTop=on.offsetTop-60;if(held)on.focus({preventScroll:true})}
+}
+let origin=null,wanted=null,from=null;
+function route(){
+ const hash=location.hash.slice(1),no=/^node-(\d+)$/.exec(hash),raw=Boolean(no)||hash==='records';
+ $('#report').hidden=raw;$('#records').hidden=!raw;
+ if(raw){
+  const target=no?byNo.get(Number(no[1])):selected;
+  if(no&&(type.value||query.value||round.value||only.value)&&!$('#names').contains(document.activeElement))reset();
+  list(target);if(target&&selected!==target){reset();list(target)}
+  const m=wanted&&all('#detail mark').find(x=>x.dataset.id===wanted);wanted=null;
+  if(m){const d=m.closest('details');if(d)d.open=true;m.scrollIntoView({block:'center'})}else window.scrollTo(0,0)
+ }else{const el=document.getElementById(hash);if(el){for(let d=el;d&&d.id!=='report';d=d.parentElement)if(d.tagName==='DETAILS')d.open=true;el.scrollIntoView()}}
+ here()
+}
+function here(){
+ let now=$('#records').hidden?'data':'records';
+ if(now!=='records')for(const id of ['cause','chain','process'])if(document.getElementById(id).getBoundingClientRect().top<140)now=id;
+ all('nav a').forEach(a=>a.setAttribute('aria-current',String(a.hash==='#'+now)))
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');if(!a)return;
+ if((a.hash==='#records'||a.hash.startsWith('#node-'))&&$('#records').hidden){origin=scrollY;from=a}
+ wanted=a.dataset.quote||null;
+ if(a.hash===location.hash){e.preventDefault();route()}
+});
+$('#back').onclick=()=>{const y=origin;history.replaceState(null,'','#data');route();window.scrollTo(0,y??0);if(from&&from.offsetParent)from.focus({preventScroll:true})};
+let wait;query.oninput=()=>{clearTimeout(wait);wait=setTimeout(()=>{offset=0;list()},150)};
+type.onchange=round.onchange=only.onchange=()=>{offset=0;list()};order.onchange=()=>list(selected);
+$('#clear').onclick=()=>{reset();list()};$('#prev').onclick=()=>{offset-=page;list()};$('#next').onclick=()=>{offset+=page;list()};
+window.addEventListener('hashchange',route);window.addEventListener('scroll',here,{passive:true});
+if(location.hash)route();else here();
+</script>
+</body>
+</html>
